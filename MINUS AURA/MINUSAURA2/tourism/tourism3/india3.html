@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Incredible India - Complete Travel Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --bg-light: #18181b;
+      --fg: #fafaf9;
+      --fg-muted: #a1a1aa;
+      --accent: #d97706;
+      --accent-light: #fbbf24;
+      --card: #1c1917;
+      --border: #292524;
+      --glass: rgba(28, 25, 23, 0.8);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+    .hero-bg {
+      background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=1920') center/cover fixed;
+    }
+    .section-pattern {
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(217, 119, 6, 0.15);
+      border-color: var(--accent);
+    }
+
+    .glass-panel {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      color: #000;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(217, 119, 6, 0.25);
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      color: var(--fg);
+      transition: all 0.3s;
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(217, 119, 6, 0.1);
+    }
+
+    .itinerary-line {
+      position: relative;
+      padding-left: 20px;
+      border-left: 2px solid var(--accent);
+    }
+    .itinerary-line::before {
+      content: '';
+      position: absolute;
+      left: -5px;
+      top: 0;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+    
+    .food-card-img { transition: transform 0.5s ease; }
+    .food-card:hover .food-card-img { transform: scale(1.1); }
+
+    .spinner { animation: spin 1s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="fixed top-0 w-full z-50 glass-panel">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <a href="#" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-orange-500 to-amber-300 flex items-center justify-center text-black font-bold text-sm">II</div>
+        <span class="font-playfair text-xl font-bold text-amber-400">Incredible India</span>
+      </a>
+      <div class="hidden md:flex gap-8 text-sm font-medium text-zinc-400">
+        <a href="#destinations" class="hover:text-amber-400 transition-colors">Destinations</a>
+        <a href="#planner" class="hover:text-amber-400 transition-colors">Trip Planner</a>
+        <a href="#translator" class="hover:text-amber-400 transition-colors">Translator</a>
+        <a href="#experiences" class="hover:text-amber-400 transition-colors">Experiences</a>
+      </div>
+      <button id="menuBtn" class="md:hidden text-zinc-400">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero-bg min-h-screen flex items-center justify-center text-center px-6">
+    <div class="max-w-4xl">
+      <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight reveal">
+        Discover the Soul of <span class="text-amber-400">India</span>
+      </h1>
+      <p class="text-lg md:text-xl text-zinc-300 mb-8 max-w-2xl mx-auto reveal reveal-delay-1">
+        From the Himalayan peaks to the Indian Ocean, plan your perfect journey with smart budgeting, universal translation, and curated experiences.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center reveal reveal-delay-2">
+        <a href="#planner" class="btn-primary px-8 py-3 rounded-lg text-sm uppercase tracking-wider">Plan Your Trip</a>
+        <a href="#destinations" class="btn-ghost px-8 py-3 rounded-lg text-sm uppercase tracking-wider">Explore Places</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Destinations Section -->
+  <section id="destinations" class="py-24 section-pattern">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl font-bold mb-4 reveal">Iconic Destinations</h2>
+        <p class="text-zinc-400 reveal reveal-delay-1">Explore heritage, nature, and spirituality</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-4 mb-12 reveal reveal-delay-2">
+        <button onclick="filterPlaces('all')" class="filter-btn active px-6 py-2 rounded-full bg-amber-500 text-black text-sm font-semibold transition-all">All</button>
+        <button onclick="filterPlaces('heritage')" class="filter-btn px-6 py-2 rounded-full bg-zinc-800 text-zinc-300 text-sm font-semibold hover:bg-zinc-700 transition-all">Heritage</button>
+        <button onclick="filterPlaces('nature')" class="filter-btn px-6 py-2 rounded-full bg-zinc-800 text-zinc-300 text-sm font-semibold hover:bg-zinc-700 transition-all">Nature</button>
+        <button onclick="filterPlaces('spiritual')" class="filter-btn px-6 py-2 rounded-full bg-zinc-800 text-zinc-300 text-sm font-semibold hover:bg-zinc-700 transition-all">Spiritual</button>
+        <button onclick="filterPlaces('beach')" class="filter-btn px-6 py-2 rounded-full bg-zinc-800 text-zinc-300 text-sm font-semibold hover:bg-zinc-700 transition-all">Beaches</button>
+        <button onclick="filterPlaces('adventure')" class="filter-btn px-6 py-2 rounded-full bg-zinc-800 text-zinc-300 text-sm font-semibold hover:bg-zinc-700 transition-all">Adventure</button>
+        <button onclick="filterPlaces('city')" class="filter-btn px-6 py-2 rounded-full bg-zinc-800 text-zinc-300 text-sm font-semibold hover:bg-zinc-700 transition-all">Cities</button>
+      </div>
+      <div id="placesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </div>
+  </section>
+
+  <!-- Trip Planner Section -->
+  <section id="planner" class="py-24 bg-zinc-900/50">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl font-bold mb-4 reveal">Smart Trip Planner</h2>
+        <p class="text-zinc-400 reveal reveal-delay-1">Calculate costs or find out how many days you can travel within your budget</p>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-16 items-start">
+        <div class="glass-panel p-8 rounded-2xl reveal">
+          <div class="space-y-6">
+            <div>
+              <label class="block text-sm text-zinc-400 mb-2">Select Destination</label>
+              <select id="destSelect" class="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3 focus:border-amber-500 outline-none">
+                <option value="">Choose a place...</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm text-zinc-400 mb-2">Travelers</label>
+                <input type="number" id="travelersCount" value="2" min="1" class="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3 focus:border-amber-500 outline-none">
+              </div>
+              <div>
+                <label class="block text-sm text-zinc-400 mb-2">Travel Style</label>
+                <select id="styleSelect" class="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3 focus:border-amber-500 outline-none">
+                  <option value="budget">Budget</option>
+                  <option value="mid" selected>Mid-Range</option>
+                  <option value="luxury">Luxury</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm text-zinc-400 mb-2">Your Total Budget (Optional)</label>
+              <input type="number" id="totalBudgetInput" placeholder="e.g. 50000" class="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3 focus:border-amber-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-sm text-zinc-400 mb-2">Or Select Days: <span id="daysVal" class="text-amber-400 font-bold">5</span></label>
+              <input type="range" id="daysSlider" min="1" max="30" value="5" class="w-full accent-amber-500">
+            </div>
+            <button onclick="calculateTrip()" class="w-full btn-primary py-4 rounded-lg text-lg font-bold">Get Recommendation</button>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-1">
+          <div class="glass-panel p-8 rounded-2xl">
+            <h3 class="text-2xl font-bold text-amber-400 mb-6">Trip Estimate</h3>
+            <div id="plannerResult" class="space-y-4"><p class="text-zinc-400">Select a destination and click calculate.</p></div>
+            <div id="itinerarySection" class="mt-8 hidden">
+              <h4 class="font-bold text-lg mb-4 border-b border-zinc-700 pb-2">Suggested Itinerary</h4>
+              <div id="itineraryContent" class="space-y-4 pl-4"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Translator Section -->
+  <section id="translator" class="py-24 section-pattern">
+    <div class="max-w-5xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl font-bold mb-4 reveal">Universal Translator</h2>
+        <p class="text-zinc-400 reveal reveal-delay-1">Translate between any supported language: English, Hindi, Tamil, and more.</p>
+      </div>
+
+      <div class="glass-panel p-8 rounded-2xl reveal reveal-delay-2">
+        <div class="flex flex-col md:flex-row gap-4 mb-6 items-center">
+          <div class="flex-1 w-full">
+            <label class="text-xs text-zinc-500 block mb-1">Translate From</label>
+            <select id="langFrom" class="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2 outline-none">
+              <option value="en">English</option>
+              <option value="hi">Hindi</option>
+              <option value="ta">Tamil</option>
+              <option value="te">Telugu</option>
+              <option value="bn">Bengali</option>
+              <option value="mr">Marathi</option>
+              <option value="kn">Kannada</option>
+              <option value="ml">Malayalam</option>
+              <option value="pa">Punjabi</option>
+              <option value="gu">Gujarati</option>
+            </select>
+          </div>
+          
+          <button onclick="swapLangs()" class="p-2 bg-zinc-800 rounded-full hover:bg-amber-500 hover:text-black transition-colors mt-4 md:mt-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          </button>
+
+          <div class="flex-1 w-full">
+            <label class="text-xs text-zinc-500 block mb-1">Translate To</label>
+            <select id="langTo" class="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2 outline-none">
+              <option value="hi">Hindi</option>
+              <option value="en">English</option>
+              <option value="ta">Tamil</option>
+              <option value="te">Telugu</option>
+              <option value="bn">Bengali</option>
+              <option value="mr">Marathi</option>
+              <option value="kn">Kannada</option>
+              <option value="ml">Malayalam</option>
+              <option value="pa">Punjabi</option>
+              <option value="gu">Gujarati</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+          <textarea id="transInput" rows="5" placeholder="Type or paste any paragraph here to translate..." class="w-full bg-zinc-900 p-4 rounded-lg border border-zinc-700 resize-none outline-none focus:border-amber-500 text-lg"></textarea>
+          <div class="relative w-full bg-zinc-900 p-4 rounded-lg border border-zinc-700 min-h-[150px] text-zinc-300 text-lg overflow-auto" id="transOutput">
+            <span class="text-zinc-600">Translation will appear here...</span>
+          </div>
+        </div>
+
+        <button onclick="translateParagraph()" class="w-full btn-primary py-4 rounded-lg mb-8 font-bold text-lg flex items-center justify-center gap-2">
+          <span>Translate Now</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+        </button>
+
+        <div>
+          <h4 class="text-lg font-semibold text-amber-400 mb-4">Quick Phrases (Click to Translate)</h4>
+          <div id="phrasesGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experiences Section -->
+  <section id="experiences" class="py-24 bg-zinc-900/50">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="text-4xl font-bold mb-4 reveal">Experiences & Cuisine</h2>
+        <p class="text-zinc-400 reveal reveal-delay-1">Taste the flavors and thrill of India</p>
+      </div>
+
+      <div class="flex justify-center gap-4 border-b border-zinc-800 pb-4 mb-8">
+        <button onclick="switchExpTab('food')" class="exp-tab active text-amber-400 font-semibold" data-tab="food">Famous Foods</button>
+        <button onclick="switchExpTab('hotels')" class="exp-tab text-zinc-400 font-semibold" data-tab="hotels">Hotels</button>
+        <button onclick="switchExpTab('activities')" class="exp-tab text-zinc-400 font-semibold" data-tab="activities">Activities</button>
+      </div>
+
+      <div id="expContent" class="grid md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 border-t border-zinc-800">
+    <div class="max-w-7xl mx-auto px-6 text-center text-zinc-500 text-sm">
+      <p>&copy; 2024 Incredible India Travel Portal. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Place Detail Modal -->
+  <div id="modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="min-h-screen px-4 flex items-center justify-center">
+      <div class="fixed inset-0 bg-black/90 backdrop-blur-sm" onclick="closeModal()"></div>
+      <div class="relative bg-zinc-900 rounded-2xl max-w-4xl w-full z-10 border border-zinc-800 overflow-hidden shadow-2xl">
+        <div id="modalContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===================== DATA STORE =====================
+    const places = [
+      {
+        id: 1, name: "Taj Mahal", location: "Agra, Uttar Pradesh", category: "heritage", rating: 5.0,
+        image: "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=800",
+        description: "An ivory-white marble mausoleum on the right bank of the river Yamuna. A symbol of eternal love.",
+        attractions: ["Taj Mahal", "Agra Fort", "Mehtab Bagh", "Fatehpur Sikri"],
+        temples: ["Mankameshwar Temple"],
+        activities: ["Sunrise Tour", "Heritage Walk", "Marble Inlay Workshop"],
+        foods: [
+          { name: "Petha", spot: "Panchhi Petha, Sadar Bazaar", rating: 4.5, image: "https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?w=400" },
+          { name: "Mughlai Paratha", spot: "Mama Chicken, Sadar", rating: 4.3, image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400" }
+        ],
+        hotels: [{ name: "The Oberoi Amarvilas", type: "Luxury", price: 35000, rating: 5.0 }, { name: "Taj Gateway", type: "Mid-Range", price: 8000, rating: 4.2 }],
+        dailyCost: { budget: 2500, mid: 6000, luxury: 18000 }
+      },
+      {
+        id: 2, name: "Jaipur - Pink City", location: "Rajasthan", category: "heritage", rating: 4.8,
+        image: "https://images.unsplash.com/photo-1477587458883-47145ed94245?w=800",
+        description: "The capital of Rajasthan, known for its pink-colored buildings and royal heritage.",
+        attractions: ["Amber Fort", "Hawa Mahal", "City Palace", "Jantar Mantar"],
+        temples: ["Govind Dev Ji Temple", "Moti Dungri"],
+        activities: ["Elephant Safari", "Hot Air Balloon", "Block Printing"],
+        foods: [
+          { name: "Dal Baati Churma", spot: "Chokhi Dhani, Sitapura", rating: 4.7, image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400" },
+          { name: "Ghevar", spot: "Laxmi Misthan Bhandar, Johari Bazar", rating: 4.6, image: "https://images.unsplash.com/photo-1567337710282-00832b415979?w=400" }
+        ],
+        hotels: [{ name: "Rambagh Palace", type: "Luxury", price: 45000, rating: 4.9 }, { name: "Samode Haveli", type: "Heritage", price: 18000, rating: 4.6 }],
+        dailyCost: { budget: 2200, mid: 5500, luxury: 16000 }
+      },
+      {
+        id: 3, name: "Kerala Backwaters", location: "Alleppey, Kerala", category: "nature", rating: 4.9,
+        image: "https://images.unsplash.com/photo-1590077428593-a55bb07c4665?w=800",
+        description: "A network of tranquil canals and lagoons parallel to the Arabian Sea coast.",
+        attractions: ["Houseboat Cruise", "Vembanad Lake", "Kumarakom Bird Sanctuary"],
+        temples: ["Ambalapuzha Sri Krishna Temple"],
+        activities: ["Canoeing", "Ayurvedic Massage", "Village Walk"],
+        foods: [
+          { name: "Appam with Stew", spot: "Vembanad Restaurant, Kumarakom", rating: 4.5, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?w=400" },
+          { name: "Karimeen Pollichathu", spot: "Casino Restaurant, Alleppey", rating: 4.7, image: "https://images.unsplash.com/photo-1546833998-877b37c2e5c6?w=400" }
+        ],
+        hotels: [{ name: "Taj Kumarakom", type: "Luxury", price: 32000, rating: 4.8 }, { name: "Punnamada Resort", type: "Mid-Range", price: 12000, rating: 4.3 }],
+        dailyCost: { budget: 3000, mid: 7500, luxury: 20000 }
+      },
+      {
+        id: 4, name: "Varanasi", location: "Uttar Pradesh", category: "spiritual", rating: 4.7,
+        image: "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=800",
+        description: "One of the oldest living cities in the world, situated on the banks of the Ganges.",
+        attractions: ["Dashashwamedh Ghat", "Sarnath", "Assi Ghat", "Boat Ride"],
+        temples: ["Kashi Vishwanath Temple", "Sankat Mochan", "Durga Temple"],
+        activities: ["Ganga Aarti", "Morning Boat Ride", "Yoga Session"],
+        foods: [
+          { name: "Banarasi Paan", spot: "Keshav Paan Bhandar, Godowlia", rating: 4.8, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400" },
+          { name: "Malaiyyo", spot: "Local Street Stalls, Godowlia", rating: 4.4, image: "https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=400" }
+        ],
+        hotels: [{ name: "Taj Nadesar Palace", type: "Luxury", price: 38000, rating: 4.9 }, { name: "BrijRama Palace", type: "Heritage", price: 25000, rating: 4.7 }],
+        dailyCost: { budget: 1800, mid: 4500, luxury: 14000 }
+      },
+      {
+        id: 5, name: "Goa Beaches", location: "Goa", category: "beach", rating: 4.6,
+        image: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800",
+        description: "Famous for its pristine beaches, vibrant nightlife, and Portuguese heritage.",
+        attractions: ["Baga Beach", "Dudhsagar Falls", "Basilica of Bom Jesus", "Fort Aguada"],
+        temples: ["Shanta Durga Temple", "Mangueshi Temple"],
+        activities: ["Water Sports", "Casino Hopping", "Dolphin Watching"],
+        foods: [
+          { name: "Goan Fish Curry", spot: "Fisherman's Wharf, Baga", rating: 4.6, image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400" },
+          { name: "Bebinca", spot: "Confeitaria, Panjim", rating: 4.5, image: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400" }
+        ],
+        hotels: [{ name: "W Goa", type: "Luxury", price: 30000, rating: 4.7 }, { name: "Taj Fort Aguada", type: "Luxury", price: 25000, rating: 4.6 }],
+        dailyCost: { budget: 2500, mid: 6000, luxury: 15000 }
+      },
+      {
+        id: 6, name: "Madurai", location: "Tamil Nadu", category: "spiritual", rating: 4.8,
+        image: "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=800",
+        description: "An ancient city centered around the magnificent Meenakshi Amman Temple.",
+        attractions: ["Meenakshi Temple", "Thirumalai Nayak Palace", "Gandhi Museum"],
+        temples: ["Meenakshi Amman Temple", "Kallazhagar Temple"],
+        activities: ["Temple Ritual Tour", "Silk Saree Shopping", "Chettinad Cuisine Tour"],
+        foods: [
+          { name: "Jigarthanda", spot: "Famous Jigarthanda Shop, Bypass Road", rating: 4.8, image: "https://images.unsplash.com/photo-1544252890-c5c99c58b1cc?w=400" },
+          { name: "Idiyappam", spot: "Murugan Idli Shop, Town Hall", rating: 4.6, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?w=400" }
+        ],
+        hotels: [{ name: "Taj Gateway", type: "Mid-Range", price: 9000, rating: 4.4 }, { name: "Heritage Madurai", type: "Luxury", price: 15000, rating: 4.6 }],
+        dailyCost: { budget: 1500, mid: 4000, luxury: 12000 }
+      },
+      {
+        id: 7, name: "Ladakh", location: "Leh, Ladakh", category: "adventure", rating: 4.9,
+        image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800",
+        description: "A high-altitude desert known for stunning landscapes and adventure.",
+        attractions: ["Pangong Lake", "Nubra Valley", "Khardung La Pass", "Magnetic Hill"],
+        temples: ["Hemis Monastery", "Thiksey Monastery"],
+        activities: ["Motorbiking", "River Rafting", "Stargazing"],
+        foods: [
+          { name: "Momos", spot: "Gesmo Restaurant, Leh Main Market", rating: 4.5, image: "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=400" },
+          { name: "Thukpa", spot: "The Tibetan Kitchen, Fort Road", rating: 4.6, image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400" }
+        ],
+        hotels: [{ name: "The Grand Dragon", type: "Luxury", price: 28000, rating: 4.7 }, { name: "Goba House", type: "Budget", price: 2500, rating: 4.2 }],
+        dailyCost: { budget: 2500, mid: 6000, luxury: 18000 }
+      },
+      {
+        id: 8, name: "Amritsar", location: "Punjab", category: "spiritual", rating: 4.8,
+        image: "https://ychef.files.bbci.co.uk/1280x720/p0fr4x59.jpg",
+        description: "Home to the Golden Temple, the spiritual center of Sikhism.",
+        attractions: ["Golden Temple", "Wagah Border", "Jallianwala Bagh", "Partition Museum"],
+        temples: ["Golden Temple (Harmandir Sahib)"],
+        activities: ["Langar Seva", "Heritage Walk", "Wagah Border Ceremony"],
+        foods: [
+          { name: "Amritsari Kulcha", spot: "Kanha Sweets, Lawrence Road", rating: 4.8, image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400" },
+          { name: "Lassi", spot: "Ahuja Lassi, Near Hall Bazaar", rating: 4.7, image: "https://images.unsplash.com/photo-1571950006917-5e4f0a46a859?w=400" }
+        ],
+        hotels: [{ name: "Taj Swarna", type: "Luxury", price: 18000, rating: 4.8 }, { name: "Hyatt Regency", type: "Luxury", price: 16000, rating: 4.6 }],
+        dailyCost: { budget: 2000, mid: 5000, luxury: 14000 }
+      },
+      {
+        id: 9, name: "Mysore", location: "Karnataka", category: "heritage", rating: 4.7,
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_n9WRf-KNR3aq-7qG6VfEj-bHGIX-tZ21PA&s",
+        description: "The City of Palaces, known for its heritage structures and Dasara festival.",
+        attractions: ["Mysore Palace", "Chamundi Hills", "Brindavan Gardens", "St. Philomena's Church"],
+        temples: ["Chamundeshwari Temple"],
+        activities: ["Sand Sculpture Museum", "Silk Weaving Tour", "Yoga"],
+        foods: [
+          { name: "Mysore Pak", spot: "Guru Sweets, Devaraja Market", rating: 4.9, image: "https://images.unsplash.com/photo-1567337710282-00832b415979?w=400" },
+          { name: "Dosa", spot: "Mythri's Restaurant, Vivekananda Road", rating: 4.5, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?w=400" }
+        ],
+        hotels: [{ name: "Radisson Blu", type: "Luxury", price: 14000, rating: 4.5 }, { name: "Lalitha Mahal Palace", type: "Heritage", price: 12000, rating: 4.6 }],
+        dailyCost: { budget: 1800, mid: 4500, luxury: 13000 }
+      },
+      {
+        id: 10, name: "Darjeeling", location: "West Bengal", category: "nature", rating: 4.7,
+        image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=800",
+        description: "A town in the Himalayan foothills, famed for its tea plantations and views of Kanchenjunga.",
+        attractions: ["Tiger Hill", "Darjeeling Himalayan Railway", "Peace Pagoda", "Tea Gardens"],
+        temples: ["Japanese Peace Pagoda"],
+        activities: ["Toy Train Ride", "Tea Tasting", "Trekking"],
+        foods: [
+          { name: "Momos", spot: "Kunga Restaurant, Gandhi Road", rating: 4.6, image: "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=400" },
+          { name: "Thukpa", spot: "Dekevas Restaurant, Nehru Road", rating: 4.4, image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400" }
+        ],
+        hotels: [{ name: "Mayfair Darjeeling", type: "Luxury", price: 22000, rating: 4.7 }, { name: "Windamere Hotel", type: "Heritage", price: 18000, rating: 4.6 }],
+        dailyCost: { budget: 2200, mid: 5500, luxury: 16000 }
+      },
+      {
+        id: 11, name: "Delhi", location: "National Capital Territory", category: "city", rating: 4.7,
+        image: "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800",
+        description: "The capital of India, offering a blend of ancient history and modernity.",
+        attractions: ["India Gate", "Qutub Minar", "Humayun's Tomb", "Chandni Chowk"],
+        temples: ["Akshardham Temple", "ISKCON Temple"],
+        activities: ["Street Food Tour", "Heritage Walk", "Shopping at Dilli Haat"],
+        foods: [
+          { name: "Chole Bhature", spot: "Sitaram Diwan Chand, Paharganj", rating: 4.7, image: "https://images.unsplash.com/photo-1626132647523-66d36e13f83f?w=400" },
+          { name: "Paratha", spot: "Paranthe Wali Gali, Chandni Chowk", rating: 4.6, image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400" }
+        ],
+        hotels: [{ name: "The Leela Palace", type: "Luxury", price: 35000, rating: 4.9 }, { name: "Haveli Dharampura", type: "Heritage", price: 15000, rating: 4.6 }],
+        dailyCost: { budget: 2500, mid: 6000, luxury: 18000 }
+      },
+      {
+        id: 12, name: "Mumbai", location: "Maharashtra", category: "city", rating: 4.6,
+        image: "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800",
+        description: "The financial capital of India, home to Bollywood and the Gateway of India.",
+        attractions: ["Gateway of India", "Marine Drive", "Elephanta Caves", "CST Station"],
+        temples: ["Siddhivinayak Temple", "Haji Ali Dargah"],
+        activities: ["Bollywood Studio Tour", "Street Food Crawl"],
+        foods: [
+          { name: "Vada Pav", spot: "Ashok Vada Pav, Kirti College", rating: 4.7, image: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=400" },
+          { name: "Pav Bhaji", spot: "Cannon Pav Bhaji, CST", rating: 4.6, image: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=400" }
+        ],
+        hotels: [{ name: "Taj Mahal Palace", type: "Luxury", price: 45000, rating: 4.9 }, { name: "The Oberoi", type: "Luxury", price: 38000, rating: 4.8 }],
+        dailyCost: { budget: 3000, mid: 7000, luxury: 20000 }
+      },
+      {
+        id: 13, name: "Hyderabad", location: "Telangana", category: "heritage", rating: 4.7,
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXDe72UIqs2ccF0dfi408tvvND0Rl3mLIUmQ&s",
+        description: "City of Pearls, known for its historic bazaars and Hyderabadi biryani.",
+        attractions: ["Charminar", "Golconda Fort", "Ramoji Film City", "Hussain Sagar Lake"],
+        temples: ["Birla Mandir", "Chilkur Balaji Temple"],
+        activities: ["Pearl Shopping", "Biryani Trail"],
+        foods: [
+          { name: "Hyderabadi Biryani", spot: "Paradise Restaurant, Secunderabad", rating: 4.9, image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400" },
+          { name: "Haleem", spot: "Pista House, Charminar", rating: 4.7, image: "https://images.unsplash.com/photo-1547592180-85f173990554?w=400" }
+        ],
+        hotels: [{ name: "Taj Falaknuma", type: "Luxury", price: 50000, rating: 4.9 }, { name: "ITC Kakatiya", type: "Luxury", price: 18000, rating: 4.6 }],
+        dailyCost: { budget: 2200, mid: 5500, luxury: 15000 }
+      },
+      {
+        id: 14, name: "Kolkata", location: "West Bengal", category: "heritage", rating: 4.7,
+        image: "https://images.unsplash.com/photo-1558431382-27e303142255?w=800",
+        description: "City of Joy, famous for its colonial architecture and vibrant festivals.",
+        attractions: ["Victoria Memorial", "Howrah Bridge", "Park Street", "Dakshineswar Kali Temple"],
+        temples: ["Kalighat Kali Temple", "Belur Math"],
+        activities: ["Tram Ride", "College Street Book Market"],
+        foods: [
+          { name: "Kathi Roll", spot: "Bedwin, Park Street", rating: 4.6, image: "https://images.unsplash.com/photo-1626700051175-2b9c84a9c1d4?w=400" },
+          { name: "Rosogolla", spot: "K.C. Das, Esplanade", rating: 4.8, image: "https://images.unsplash.com/photo-1626132647523-66d36e13f83f?w=400" }
+        ],
+        hotels: [{ name: "The Oberoi Grand", type: "Luxury", price: 22000, rating: 4.7 }, { name: "Taj Bengal", type: "Luxury", price: 20000, rating: 4.6 }],
+        dailyCost: { budget: 2000, mid: 5000, luxury: 14000 }
+      }
+    ];
+
+    const quickPhrases = ["Hello", "Thank you", "How much is this?", "Where is the hotel?", "The food was delicious", "Can you help me?"];
+
+    // ===================== INITIALIZATION =====================
+    document.addEventListener('DOMContentLoaded', () => {
+      initReveal();
+      renderPlaces();
+      renderQuickPhrases();
+      populateDestinations();
+      renderExperiences('food');
+      document.getElementById('daysSlider').addEventListener('input', (e) => document.getElementById('daysVal').textContent = e.target.value);
+    });
+
+    function initReveal() {
+      const observer = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); }); }, { threshold: 0.1 });
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    // ===================== PLACES =====================
+    function renderPlaces(filter = 'all') {
+      const grid = document.getElementById('placesGrid');
+      const filtered = filter === 'all' ? places : places.filter(p => p.category === filter);
+      grid.innerHTML = filtered.map(p => `
+        <div class="glass-panel rounded-xl overflow-hidden card-hover cursor-pointer group" onclick="openModal(${p.id})">
+          <div class="relative h-56 overflow-hidden">
+            <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute top-4 right-4 bg-black/60 backdrop-blur px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+              <svg class="w-3 h-3 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              ${p.rating}
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">${p.category}</span>
+              <h3 class="text-xl font-bold mt-1">${p.name}</h3>
+              <p class="text-zinc-400 text-sm">${p.location}</p>
+            </div>
+          </div>
+          <div class="p-4"><p class="text-zinc-400 text-sm line-clamp-2">${p.description}</p></div>
+        </div>
+      `).join('');
+    }
+
+    function filterPlaces(cat) {
+      document.querySelectorAll('.filter-btn').forEach(btn => { btn.classList.remove('active', 'bg-amber-500', 'text-black'); btn.classList.add('bg-zinc-800', 'text-zinc-300'); });
+      event.target.classList.add('active', 'bg-amber-500', 'text-black');
+      renderPlaces(cat);
+    }
+
+    // ===================== MODAL =====================
+    function openModal(id) {
+      const p = places.find(x => x.id === id);
+      document.getElementById('modalContent').innerHTML = `
+        <div class="relative">
+          <img src="${p.image}" class="w-full h-64 md:h-80 object-cover">
+          <button onclick="closeModal()" class="absolute top-4 right-4 bg-black/50 backdrop-blur p-2 rounded-full hover:bg-white hover:text-black transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black"><h2 class="text-3xl font-bold">${p.name}</h2><p class="text-zinc-300">${p.location}</p></div>
+        </div>
+        <div class="p-6 space-y-6">
+          <p class="text-zinc-300">${p.description}</p>
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <h4 class="font-bold text-amber-400 mb-3">Attractions</h4>
+              <ul class="space-y-2">
+                ${p.attractions.map(a => `<li class="flex justify-between items-center text-sm text-zinc-300 bg-zinc-800/50 p-2 rounded">${a} <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a + ' ' + p.location)}" target="_blank" class="text-blue-400 hover:underline text-xs">Map</a></li>`).join('')}
+              </ul>
+            </div>
+            <div>
+              <h4 class="font-bold text-amber-400 mb-3">Hotels</h4>
+              <ul class="space-y-2">
+                ${p.hotels.map(h => `<li class="flex justify-between items-center text-sm text-zinc-300 bg-zinc-800/50 p-2 rounded"><div><span class="font-medium">${h.name}</span><span class="text-zinc-500 text-xs block">${h.type}</span></div><span class="text-amber-400 font-bold">₹${h.price.toLocaleString()}</span></li>`).join('')}
+              </ul>
+            </div>
+          </div>
+          <!-- FAMOUS FOODS WITH DIRECTIONS -->
+          <div>
+            <h4 class="font-bold text-amber-400 mb-3">Famous Foods</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${p.foods.map(f => `
+                <div class="flex gap-3 bg-zinc-800 p-3 rounded-lg">
+                  <img src="${f.image}" class="w-20 h-20 rounded-lg object-cover flex-shrink-0" alt="${f.name}">
+                  <div class="flex-1 flex flex-col justify-between">
+                    <div>
+                      <p class="font-medium text-zinc-100">${f.name}</p>
+                      <p class="text-xs text-zinc-500 mt-1">${f.spot}</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                       <div class="flex items-center gap-1 text-xs text-amber-400">
+                          <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                          ${f.rating}/5
+                       </div>
+                       <!-- Directions Link -->
+                       <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.spot + ' ' + p.location)}" target="_blank" class="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors">
+                          Directions
+                          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                       </a>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() { document.getElementById('modal').classList.add('hidden'); document.body.style.overflow = 'auto'; }
+
+    // ===================== TRIP PLANNER =====================
+    function populateDestinations() { const select = document.getElementById('destSelect'); places.forEach(p => { const opt = document.createElement('option'); opt.value = p.id; opt.textContent = p.name; select.appendChild(opt); }); }
+
+    function calculateTrip() {
+      const id = document.getElementById('destSelect').value;
+      const travelers = parseInt(document.getElementById('travelersCount').value) || 1;
+      const style = document.getElementById('styleSelect').value;
+      const totalBudget = parseInt(document.getElementById('totalBudgetInput').value) || 0;
+      const selectedDays = parseInt(document.getElementById('daysSlider').value);
+      
+      if (!id) return alert("Please select a destination");
+      
+      const place = places.find(p => p.id == id);
+      const dailyCost = place.dailyCost[style];
+      const dailyTotal = dailyCost * travelers;
+      let recommendedDays = selectedDays;
+      let html = '';
+      
+      if (totalBudget > 0) { recommendedDays = Math.max(1, Math.floor(totalBudget / dailyTotal)); html += `<div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 mb-6"><h4 class="font-bold text-amber-400">Budget Recommendation</h4><p class="text-zinc-300 mt-1">With <span class="text-white font-bold">₹${totalBudget.toLocaleString()}</span>, you can travel for approx <span class="text-white font-bold">${recommendedDays} days</span>.</p></div>`; }
+      
+      const finalCost = dailyTotal * recommendedDays;
+      html += `<div class="space-y-3 text-sm">
+          <div class="flex justify-between py-2 border-b border-zinc-700"><span class="text-zinc-400">Daily Cost (${style})</span><span class="font-medium">₹${dailyTotal.toLocaleString()}</span></div>
+          <div class="flex justify-between py-2 border-b border-zinc-700"><span class="text-zinc-400">Duration</span><span class="font-medium">${recommendedDays} Days</span></div>
+          <div class="flex justify-between py-3 bg-zinc-800 rounded-lg px-3 mt-2"><span class="font-bold text-lg">Total Estimate</span><span class="font-bold text-lg text-amber-400">₹${finalCost.toLocaleString()}</span></div>
+      </div>`;
+      
+      document.getElementById('plannerResult').innerHTML = html;
+      generateItinerary(place, recommendedDays);
+    }
+
+    function generateItinerary(place, days) { const section = document.getElementById('itinerarySection'); const container = document.getElementById('itineraryContent'); const acts = place.attractions; let html = ''; for(let i = 1; i <= days; i++) { html += `<div class="itinerary-line"><h5 class="font-bold text-amber-400">Day ${i}</h5><p class="text-zinc-300 text-sm mt-1">${acts[(i-1) % acts.length]}</p></div>`; } container.innerHTML = html; section.classList.remove('hidden'); }
+
+    // ===================== TRANSLATOR =====================
+    function renderQuickPhrases() { const grid = document.getElementById('phrasesGrid'); grid.innerHTML = quickPhrases.map(p => `<button onclick="quickTranslate('${p}')" class="bg-zinc-800 p-3 rounded-lg hover:bg-zinc-700 transition-colors text-left group"><p class="text-zinc-300 group-hover:text-white transition-colors">${p}</p><p class="text-xs text-zinc-500 mt-1">Click to translate</p></button>`).join(''); }
+
+    async function translateParagraph() {
+      const input = document.getElementById('transInput').value;
+      const output = document.getElementById('transOutput');
+      const targetLang = document.getElementById('langTo').value;
+      const sourceLang = document.getElementById('langFrom').value;
+
+      if (!input.trim()) { output.innerHTML = '<span class="text-zinc-500">Please enter text to translate.</span>'; return; }
+      output.innerHTML = '<div class="flex items-center gap-2 text-amber-400"><svg class="w-5 h-5 spinner" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Translating...</div>';
+
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(input)}&langpair=${sourceLang}|${targetLang}`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.responseStatus === 200) {
+          const translatedText = data.responseData.translatedText;
+          const localeMap = { 'en': 'en-US', 'hi': 'hi-IN', 'ta': 'ta-IN', 'te': 'te-IN', 'bn': 'bn-IN', 'mr': 'mr-IN', 'kn': 'kn-IN', 'ml': 'ml-IN', 'pa': 'pa-IN', 'gu': 'gu-IN', 'ur': 'ur-IN' };
+          const speechLocale = localeMap[targetLang] || targetLang;
+          output.innerHTML = `<span class="text-white">${translatedText}</span>
+             <button onclick="speakText('${translatedText}', '${speechLocale}')" class="mt-4 float-right text-zinc-500 hover:text-amber-400 transition-colors" title="Listen">
+                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+               </button>`;
+        } else { output.innerHTML = `<span class="text-red-400">Error: ${data.responseDetails || "Translation limit reached."}</span>`; }
+      } catch (error) { output.innerHTML = '<span class="text-red-400">Network error. Please try again.</span>'; }
+    }
+
+    function quickTranslate(text) { document.getElementById('langFrom').value = 'en'; document.getElementById('transInput').value = text; translateParagraph(); }
+
+    function swapLangs() {
+      const from = document.getElementById('langFrom');
+      const to = document.getElementById('langTo');
+      const temp = from.value; from.value = to.value; to.value = temp;
+      if(document.getElementById('transInput').value) translateParagraph();
+    }
+
+    function speakText(text, lang) { if('speechSynthesis' in window) { window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(text); utterance.lang = lang; window.speechSynthesis.speak(utterance); } }
+
+    // ===================== EXPERIENCES =====================
+    function switchExpTab(tab) {
+      document.querySelectorAll('.exp-tab').forEach(btn => { btn.classList.remove('active', 'text-amber-400'); btn.classList.add('text-zinc-400'); });
+      event.target.classList.add('active', 'text-amber-400');
+      event.target.classList.remove('text-zinc-400');
+      renderExperiences(tab);
+    }
+
+    function renderExperiences(type) {
+      const container = document.getElementById('expContent');
+      let html = '';
+      if(type === 'food') {
+        const allFoods = places.flatMap(p => p.foods.map(f => ({...f, place: p.name, location: p.location})));
+        html = allFoods.map(f => `
+          <div class="food-card bg-zinc-800/50 rounded-xl overflow-hidden border border-zinc-700 hover:border-amber-500 transition-all">
+            <div class="relative h-40 overflow-hidden">
+               <img src="${f.image}" class="food-card-img w-full h-full object-cover" alt="${f.name}">
+               <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+               <div class="absolute bottom-0 left-0 right-0 p-4"><h4 class="font-bold text-lg text-white">${f.name}</h4><p class="text-xs text-zinc-400">${f.place}</p></div>
+            </div>
+            <div class="p-4">
+              <div class="flex justify-between items-center">
+                 <div>
+                   <p class="text-sm text-zinc-300">${f.spot}</p>
+                   <div class="flex items-center gap-1 mt-1 text-xs text-amber-400">
+                      <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                      ${f.rating}/5
+                   </div>
+                 </div>
+                 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.spot + ' ' + f.location)}" target="_blank" class="text-blue-400 hover:text-blue-300">
+                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                 </a>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } else if (type === 'hotels') {
+        const allHotels = places.flatMap(p => p.hotels.map(h => ({...h, place: p.name})));
+        html = allHotels.slice(0, 8).map(h => `
+           <div class="bg-zinc-800/50 rounded-xl p-5 border border-zinc-700 hover:border-amber-500 transition-colors">
+             <span class="text-xs bg-amber-500/20 text-amber-400 px-2 py-1 rounded">${h.type}</span>
+             <h4 class="font-bold text-lg mt-3">${h.name}</h4>
+             <p class="text-zinc-400 text-sm mt-1">${h.place}</p>
+             <div class="flex justify-between items-center mt-4">
+               <span class="text-xl font-bold text-white">₹${h.price.toLocaleString()}<span class="text-xs text-zinc-500 font-normal">/night</span></span>
+               <span class="text-zinc-400 text-sm">${h.rating} ★</span>
+             </div>
+           </div>
+        `).join('');
+      } else {
+         const allActs = [...new Set(places.flatMap(p => p.activities))];
+         html = allActs.slice(0, 8).map(act => `
+           <div class="bg-zinc-800/50 rounded-xl p-5 border border-zinc-700 flex items-center gap-4 hover:border-amber-500 transition-colors">
+             <div class="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center"><svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div>
+             <div><h4 class="font-bold">${act}</h4><p class="text-zinc-500 text-sm">Popular Activity</p></div>
+           </div>
+         `).join('');
+      }
+      container.innerHTML = html;
+    }
+  </script>
+</body>
+</html>
